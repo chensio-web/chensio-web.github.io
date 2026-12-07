@@ -1,0 +1,23 @@
+#retro-draft-layer {
+  --draft-blend: light-dark(multiply, screen);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+#retro-draft-layer > div {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: var(--draft-blend);
+  background: transparent;
+}
+
+#retro-draft-layer > div > body {
+  position: absolute;
+  pointer-events: none;
+  max-inline-size: none;
+}

@@ -1,0 +1,881 @@
+/* ==========================================================================
+   CHENSIO.COM — SISTEMA EDITORIAL CLASSLESS (1990–1994 WWW / TERMINAL)
+   Autor: Carlos Asencio · Palma de Mallorca
+   ========================================================================== */
+
+@layer reset, tokens, layout, components;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  html {
+    color-scheme: light dark;
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@layer tokens {
+  :root {
+    /* Paleta adaptativa 1993 Papel / Terminal Blue (contraste WCAG AA) */
+    --bg: light-dark(#FFFFFF, #131B2E);
+    --surface: light-dark(#F6F6F6, #1A243B);
+    --fg: light-dark(#000000, #CFD6E6);
+    --muted: light-dark(#525252, #8B97B0);
+    --rule: light-dark(#000000, #4A5A7A);
+    --hairline: light-dark(#D4D4D4, #273452);
+    --link: light-dark(#0000EE, #7FB3E6);
+    --link-visited: light-dark(#551A8B, #B29CE0);
+    --link-active: light-dark(#D90000, #E07A70);
+    --accent: light-dark(#FFE600, #D4B95E);
+    --accent-fg: light-dark(#000000, #131B2E);
+    --btn-bg: light-dark(#E4E4E4, #222F4A);
+    --btn-hi: light-dark(#FFFFFF, #394C73);
+    --btn-lo: light-dark(#808080, #0B101C);
+    --img-filter: light-dark(none, invert(0.88) sepia(0.18) saturate(1.8) hue-rotate(185deg));
+
+    /* 2 Familias tipográficas del sistema (0 peticiones de red) */
+    --font-serif: "Times New Roman", Times, ui-serif, Georgia, serif;
+    --font-mono: "Courier New", Courier, ui-monospace, monospace;
+
+    /* Escala tipográfica (mobile por defecto) */
+    --text-s: 0.8125rem;   /* 13px — metadatos, tags, cabeceras técnicas, código, TOC, UI, footer */
+    --text-m: 1rem;        /* 16px — cuerpo editorial, entradilla, citas, listados */
+    --text-h3: 1.125rem;   /* 18px — titular pequeño */
+    --text-h2: 1.25rem;    /* 20px — titular mediano */
+    --text-nav: 1.375rem;  /* 22px — ruta Apache */
+    --text-l: 1.5rem;      /* 24px — titular grande h1 */
+
+    /* Escala única de 3 espacios (Pequeño / Mediano / Grande) */
+    --space-s: 0.5rem;     /* 8px  — filas compactas, texto->borde, tags, celdas */
+    --space-m: 1rem;       /* 16px — ritmo de lectura, simetría en rayas separadoras */
+    --space-l: 2rem;       /* 32px — separación entre grandes bloques (40px en desktop) */
+
+    /* Iconos 1-bit monocromo únicos */
+    --icon-doc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h8l4 4v10H0V0zm1 1v12h10V5H7V1H1zm7 0v3h3V3h-1V2H9V1H8zM3 6h6v1H3V6zm0 2h6v1H3V8zm0 2h4v1H3v-1z'/%3E%3C/svg%3E");
+    --icon-dir: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h5l1 2h9v10H0V0zm1 1v2h13v1H1v7h13V4H5.5l-1-2H1V1z'/%3E%3C/svg%3E");
+    --icon-dir-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h5l1 2h5v2h4l-2 8H0V0zm1 1v8l1.5-5H10V3H5.5l-1-2H1zm2 4-1.4 6h10.8l1.4-6H3z'/%3E%3C/svg%3E");
+    --icon-app: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h14v12H0V0zm1 1v2h12V1H1zm1 0h1v1H2V1zm2 0h1v1H4V1zM1 4v7h12V4H1zm3 2h2v2H4V6zm4 1h3v1H8V7z'/%3E%3C/svg%3E");
+    --icon-mail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h14v10H0V0zm1 1v8h12V1H1zm0 0h1v1H1V1zm11 0h1v1h-1V1zM2 2h1v1H2V2zm9 0h1v1h-1V2zM3 3h1v1H3V3zm7 0h1v1h-1V3zM4 4h1v1H4V4zm5 0h1v1H9V4zM5 5h4v1H5V5z'/%3E%3C/svg%3E");
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --text-h3: 1.25rem;    /* 20px — titular pequeño */
+      --text-h2: 1.625rem;   /* 26px — titular mediano */
+      --text-nav: 1.75rem;   /* 28px — ruta Apache */
+      --text-l: 2.25rem;     /* 36px — titular grande h1 */
+      --space-l: 2.5rem;     /* 40px — separación entre grandes bloques */
+    }
+  }
+}
+
+@layer layout {
+  ::selection {
+    background-color: var(--fg);
+    color: var(--bg);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-serif);
+    font-size: var(--text-m);
+    line-height: 1.5;
+    text-align: start;
+    margin: var(--space-l);
+    max-inline-size: 46rem;
+  }
+
+  a:link { color: var(--link); text-decoration: underline; }
+  a:visited { color: var(--link-visited); text-decoration: underline; }
+  a:hover, a:active { color: var(--link-active); text-decoration: underline; }
+
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  /* Simetría exacta en separadores horizontales: --space-m arriba y abajo */
+  hr {
+    border: 0;
+    border-block-start: 1px solid var(--rule);
+    margin-block: var(--space-m);
+    inline-size: 100%;
+    clear: both;
+  }
+
+  /* Evita que el margen del último bloque sume espacio extra antes de <hr> */
+  main > :last-child,
+  main > section > :last-child,
+  main > article > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Barra superior Apache (H1 directo en portada; <nav> breadcrumb en interiores) */
+  body > header {
+    margin-block-end: var(--space-l);
+  }
+
+  body > header > :is(h1, nav) {
+    font-family: var(--font-serif);
+    font-size: var(--text-nav);
+    font-weight: 700;
+    line-height: 1.12;
+    margin: 0;
+  }
+
+  body > header ol,
+  body > header li {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  body > header li + li::before {
+    content: "/";
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* Jerarquía tipográfica estricta */
+  h1, h2, h3 {
+    text-wrap: balance;
+    font-weight: 700;
+  }
+
+  main h1 {
+    font-size: var(--text-l);
+    line-height: 1.08;
+    margin: 0 0 var(--space-l) 0;
+  }
+
+  main > section > h1 + p {
+    font-size: var(--text-m);
+    color: var(--muted);
+    margin: calc(-1 * var(--space-m)) 0 var(--space-l) 0;
+  }
+
+  article:has(> header) > h2 {
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    border-block-end: 1px solid var(--hairline);
+    padding-block-end: var(--space-s);
+    margin: var(--space-l) 0 var(--space-m) 0;
+    clear: inline-start;
+  }
+
+  article:has(> header) > h3 {
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    margin: var(--space-l) 0 var(--space-s) 0;
+    clear: inline-start;
+  }
+
+  p {
+    text-wrap: pretty;
+    margin: 0 0 var(--space-m) 0;
+  }
+
+  u {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.22em;
+    text-underline-offset: 0.12em;
+    text-decoration-skip-ink: none;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  pre, code {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+  }
+
+  pre {
+    line-height: 1.4;
+    border: 1px solid var(--rule);
+    background-color: var(--surface);
+    padding: var(--space-m);
+    margin: var(--space-m) 0 var(--space-s) 0;
+    overflow-x: auto;
+  }
+
+  iframe {
+    display: block;
+    inline-size: 100%;
+    border: 0;
+    color-scheme: light;
+  }
+
+  body > footer {
+    font-size: var(--text-s);
+    line-height: 1.45;
+  }
+
+  body > footer p {
+    margin: 0 0 var(--space-s) 0;
+  }
+
+  body > footer p:last-child {
+    margin-block-end: 0;
+  }
+}
+
+@layer components {
+  /* =====================================================================
+     1. ICONOS 1-BIT MONOCROMO E INSIGNIA NEW
+     ===================================================================== */
+  main > section:has(> nav) nav a::before,
+  main > section:has(> nav) nav summary > span:first-child::before,
+  main > section > article :is(h2, h3) a::before,
+  a[href^="mailto:"]::before {
+    content: "";
+    display: inline-block;
+    flex-shrink: 0;
+    inline-size: var(--icon-w, 0.75rem);
+    block-size: var(--icon-h, 0.875rem);
+    margin-inline-end: var(--space-s);
+    vertical-align: -0.1em;
+    background-color: currentColor;
+    -webkit-mask: var(--icon, var(--icon-doc)) no-repeat center / 100% 100%;
+    mask: var(--icon, var(--icon-doc)) no-repeat center / 100% 100%;
+  }
+
+  main > section:has(> nav) nav a[href="/blog.html"]::before,
+  main > section:has(> nav) nav a[href$="/"]::before,
+  main > section:has(> nav) nav a[rel~="external"]::before,
+  main > section:has(> nav) nav details:not([open]) > summary > span:first-child::before,
+  main > section:has(> nav) nav a:is([href="/blog"], [href="/es/blog"])::before {
+    --icon: var(--icon-dir);
+    --icon-w: 0.9375rem;
+    --icon-h: 0.75rem;
+  }
+
+  main > section:has(> nav) nav details[open] > summary > span:first-child::before {
+    --icon: var(--icon-dir-open);
+    --icon-w: 0.9375rem;
+    --icon-h: 0.75rem;
+  }
+
+  main > section > article :is(h2, h3) a[href*="dither"]::before,
+  main > section:has(> nav) nav a[href="#pong"]::before,
+  main > section:has(> nav) nav a[href="#draft"]::before,
+  main > section:has(> nav) nav a[href="#random"]::before {
+    --icon: var(--icon-app);
+    --icon-w: 0.875rem;
+    --icon-h: 0.75rem;
+  }
+
+  a[href^="mailto:"]::before {
+    --icon: var(--icon-mail);
+    --icon-w: 0.875rem;
+    --icon-h: 0.625rem;
+  }
+
+  a[rel~="external"]::after {
+    content: " ↗";
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    text-decoration: none;
+  }
+
+  mark {
+    display: inline-block;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.125rem var(--space-s);
+    margin-inline-start: var(--space-s);
+    vertical-align: baseline;
+  }
+
+  /* =====================================================================
+     2. CABECERAS DE SECCIÓN Y COLUMNAS UNIFICADAS
+        Criterio único: --space-s encima de la línea, --space-m debajo
+     ===================================================================== */
+  main > section:has(> nav) > nav > p,
+  main > section > p:has(> span + span),
+  main > section > h2 {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--fg);
+    border-block-end: 1px solid var(--rule);
+    padding-block-end: var(--space-s);
+    margin: var(--space-l) 0 var(--space-m) 0;
+  }
+
+  main > section:has(> nav) > nav > p {
+    margin-block-start: 0;
+  }
+
+  /* =====================================================================
+     3. DIRECTORIO APACHE / FTP (INDEX) — RITMO UNIFORME --space-s
+     ===================================================================== */
+  main > section:has(> nav) > nav {
+    --archive-grid: minmax(0, 19rem) 7.5rem minmax(7.5rem, 1fr);
+    --archive-gap: var(--space-m);
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  main > section:has(> nav) > nav > p,
+  main > section:has(> nav) > nav > ul {
+    min-inline-size: 28rem;
+  }
+
+  main > section:has(> nav) > nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  main > section:has(> nav) > nav details > ul {
+    margin-block-start: var(--space-s);
+  }
+
+  main > section:has(> nav) > nav > p {
+    display: grid;
+    grid-template-columns: var(--archive-grid);
+    gap: 0 var(--archive-gap);
+    align-items: baseline;
+  }
+
+  main > section:has(> nav) > nav > p > button {
+    justify-self: start;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    white-space: nowrap;
+  }
+
+  main > section:has(> nav) > nav > p > button:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  main > section:has(> nav) > nav summary,
+  main > section:has(> nav) > nav > ul > li:not(:has(> details)),
+  main > section:has(> nav) > nav details > ul > li {
+    display: grid;
+    grid-template-columns: var(--archive-grid);
+    gap: 0 var(--archive-gap);
+    align-items: baseline;
+    line-height: 1.35;
+    margin: 0;
+    padding: 0;
+  }
+
+  main > section:has(> nav) > nav summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  main > section:has(> nav) > nav summary::-webkit-details-marker {
+    display: none;
+  }
+
+  main > section:has(> nav) > nav details > summary > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  main > section:has(> nav) > nav details > summary:hover > span:first-child {
+    color: var(--link-active);
+  }
+
+  main > section:has(> nav) > nav details > ul > li > a:first-child {
+    padding-inline-start: var(--space-m);
+  }
+
+  main > section:has(> nav) > nav li > span:nth-of-type(1),
+  main > section:has(> nav) > nav summary > span:nth-of-type(2) {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  /* Listas de definición (Sobre mí) */
+  dl {
+    display: grid;
+    grid-template-columns: 13ch 1fr;
+    margin: 0;
+    align-items: baseline;
+  }
+
+  dt, dd {
+    padding-block: var(--space-s);
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  dt:first-of-type,
+  dd:first-of-type {
+    padding-block-start: 0;
+  }
+
+  dd {
+    padding-inline-start: var(--space-m);
+    margin: 0;
+  }
+
+  dt:last-of-type,
+  dd:last-of-type {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  dt { font-weight: 700; }
+
+  /* =====================================================================
+     4. LISTADOS DE ARCHIVO UNIFICADOS (BLOG, LABORATORIO E INTERLINKING)
+     ===================================================================== */
+  main > section > search {
+    display: block;
+    margin: 0 0 var(--space-l) 0;
+  }
+
+  main > section search fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    align-items: baseline;
+  }
+
+  main > section search legend {
+    float: inline-start;
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0;
+    margin-inline-end: var(--space-s);
+  }
+
+  main > section search label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    cursor: pointer;
+    font-size: var(--text-s);
+  }
+
+  main > section search label:has(> input:checked) {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  main > section search input[type="radio"] {
+    accent-color: var(--link);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  main > section > p:has(> span + span) {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  main > section > article:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-s) var(--space-m);
+    align-items: baseline;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 5.5rem;
+  }
+
+  main > section > article:not([hidden]):has(~ article:not([hidden])) {
+    padding-block-end: var(--space-m);
+    margin-block-end: var(--space-m);
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  main > section > article + p {
+    margin-block-start: var(--space-l);
+  }
+
+  main > section > article[hidden] {
+    display: none;
+  }
+
+  main > section > article :is(h2, h3) {
+    margin: 0;
+    font-size: var(--text-m);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  main > section > article time {
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  main > section > article p {
+    grid-column: 1 / -1;
+    margin: 0 0 0 var(--space-m);
+    font-size: var(--text-m);
+    color: var(--muted);
+  }
+
+  /* Etiquetas temáticas [Tag] (--text-s) */
+  main > section > article > ul,
+  main > article > header > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    line-height: 1.25;
+    grid-column: 1 / -1;
+  }
+
+  main > article > header > ul {
+    margin-block-start: var(--space-s);
+  }
+
+  /* =====================================================================
+     5. ARTÍCULO EDITORIAL COMPLETO (BLOQUE FLOW-ROOT PARA FLOATS REALES)
+     ===================================================================== */
+  main > article {
+    display: flow-root;
+  }
+
+  main > article > header {
+    margin: 0 0 var(--space-l) 0;
+  }
+
+  main > article > header h1 {
+    margin: 0 0 var(--space-s) 0;
+  }
+
+  main > article > header > :is(time, span) {
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  main > article > header + p,
+  main > article blockquote {
+    border-inline-start: 3px solid var(--fg);
+    padding-inline-start: var(--space-m);
+    margin: 0 0 var(--space-l) 0;
+    font-size: var(--text-m);
+  }
+
+  main > article blockquote {
+    clear: inline-start;
+  }
+
+  blockquote p {
+    margin: 0 0 var(--space-s) 0;
+  }
+
+  blockquote cite {
+    display: block;
+    font-weight: 700;
+    font-size: var(--text-s);
+    color: var(--muted);
+  }
+
+  blockquote cite::before {
+    content: "— ";
+  }
+
+  /* Índice ASCII del artículo */
+  main > article > nav {
+    border-inline-start: 1px solid var(--rule);
+    padding: 0 0 0 var(--space-m);
+    margin-block: var(--space-l);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    line-height: 1.25;
+  }
+
+  main > article > nav > p {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 0 0 var(--space-m) 0;
+  }
+
+  main > article > nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  main > article > nav li {
+    display: flex;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  main > article > nav li > span {
+    flex-shrink: 0;
+    white-space: pre;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  main > article > nav a {
+    display: inline-block;
+    font: inherit;
+  }
+
+  main > article > nav a[aria-current="location"] {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  @media (min-width: 68rem) {
+    main > article > nav {
+      --toc-w: clamp(26ch, 26vw, 34rem);
+      float: inline-end;
+      position: sticky;
+      top: 0;
+      inline-size: var(--toc-w);
+      margin-inline-end: calc(-1 * var(--toc-w) - var(--space-l));
+      margin-block: 0;
+    }
+  }
+
+  main > article > :is(ul, ol) {
+    margin: var(--space-s) 0 var(--space-l) 0;
+    padding-inline-start: var(--space-l);
+  }
+
+  main > article > :is(ul, ol) li + li {
+    margin-block-start: var(--space-s);
+  }
+
+  /* =====================================================================
+     6. IMÁGENES EN ARTÍCULO (MEDIANA EN TEXTO, HORIZONTAL, VERTICAL)
+     ===================================================================== */
+  figure {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin: var(--space-l) 0;
+    padding: 0;
+    clear: inline-start;
+  }
+
+  figure img {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: 40rem;
+    border: 1px solid var(--rule);
+    background-color: var(--bg);
+    filter: var(--img-filter);
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    line-height: 1.3;
+    color: var(--muted);
+    margin-block-start: var(--space-s);
+  }
+
+  /* Foto mediana flotada dentro del texto (<aside><figure>) */
+  main > article > aside:has(> figure) {
+    float: inline-start;
+    max-inline-size: min(14.5rem, 48%);
+    margin: 0 var(--space-m) var(--space-s) 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  main > article > aside:has(> figure) figure {
+    margin: 0;
+    clear: none;
+  }
+
+  /* Caja de recurso relacionado (aside sin figura) */
+  main > article > aside:not(:has(> figure)) {
+    background-color: var(--surface);
+    border: 1px solid var(--rule);
+    padding: var(--space-m);
+    margin: var(--space-l) 0;
+    clear: inline-start;
+  }
+
+  /* =====================================================================
+     7. BOTONES RETRO 1993, DESCARGAS, TABLAS Y CURSOR WAIT
+     ===================================================================== */
+  button,
+  a[download] {
+    display: inline-block;
+    border-width: 2px;
+    border-style: solid;
+    border-color: var(--btn-hi) var(--btn-lo) var(--btn-lo) var(--btn-hi);
+    background-color: var(--btn-bg);
+    color: var(--fg);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: var(--text-s);
+    text-decoration: none;
+    padding: 0.25rem var(--space-s);
+    margin: 0 var(--space-s) 0 0;
+    cursor: pointer;
+  }
+
+  button:hover,
+  a[download]:hover {
+    color: var(--link-active);
+  }
+
+  button:active,
+  a[download]:active {
+    border-color: var(--btn-lo) var(--btn-hi) var(--btn-hi) var(--btn-lo);
+  }
+
+  pre + button {
+    margin-block-end: var(--space-l);
+  }
+
+  /* Unificación de botones textuales (:where mantiene especificidad 0) */
+  :where(main > section:has(> nav) > nav > p, body > footer, article ul) button {
+    all: unset;
+    cursor: pointer;
+  }
+
+  :is(body > footer, article ul) button {
+    color: var(--link);
+  }
+
+  :is(body > footer, article ul) button:hover {
+    color: var(--link-active);
+    text-decoration: underline;
+  }
+
+  body > footer button {
+    text-decoration: underline;
+  }
+
+  body > footer button[aria-pressed="true"] {
+    color: var(--fg);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  :where(main > section:has(> nav) > nav > p, body > footer, article ul) button:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    margin: var(--space-l) 0;
+    font-size: var(--text-s);
+    line-height: 1.3;
+  }
+
+  th, td {
+    border: 1px solid var(--rule);
+    padding: var(--space-s);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    background-color: var(--surface);
+    font-weight: 700;
+  }
+
+  /* Microinteracción reloj de arena (gana sobre cursor: pointer) */
+  html[aria-busy="true"],
+  html[aria-busy="true"] * {
+    cursor: wait !important;
+  }
+
+  @media (max-width: 34rem) {
+    body {
+      margin: var(--space-m);
+    }
+
+    main > article > aside:has(> figure) {
+      float: none;
+      max-inline-size: 100%;
+      margin-inline: 0;
+    }
+
+    main > section > article:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+
+    main > section > article time {
+      text-align: start;
+      margin-inline-start: var(--space-m);
+    }
+  }
+
+  @media print {
+    body > header,
+    body > footer,
+    main > article > nav,
+    button {
+      display: none;
+    }
+
+    body {
+      max-inline-size: 100%;
+      margin: 0;
+      color: #000;
+      background: #fff;
+    }
+  }
+}

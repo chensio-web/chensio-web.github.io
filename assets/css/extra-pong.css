@@ -1,0 +1,16 @@
+#retro-pong-panel {
+  margin-block-start: var(--space-m);
+}
+
+#retro-pong-canvas {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 2.3 / 1;
+  max-block-size: 20rem;
+  min-block-size: 13.75rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: none;
+  touch-action: none;
+}

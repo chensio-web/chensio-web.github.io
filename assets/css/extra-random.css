@@ -1,0 +1,82 @@
+#retro-random-dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(36.25rem, calc(100vw - 2rem));
+  block-size: min(22.5rem, calc(100dvh - 3rem));
+  min-inline-size: min(18.75rem, calc(100vw - 1.5rem));
+  min-block-size: 10.625rem;
+  max-inline-size: calc(100vw - 1.5rem);
+  max-block-size: calc(100dvh - 1.5rem);
+  padding: 0;
+  resize: both;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+#retro-random-dialog::backdrop {
+  background: transparent;
+}
+
+#retro-random-dialog > header,
+#retro-random-dialog > footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  background: var(--surface);
+  font: var(--text-s)/1.4 var(--font-mono);
+}
+
+#retro-random-dialog > header {
+  border-block-end: 1px solid var(--hairline);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+#retro-random-dialog > footer {
+  border-block-start: 1px solid var(--hairline);
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+#retro-random-close {
+  all: unset;
+  color: var(--link);
+  font: 700 var(--text-l)/1 var(--font-mono);
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+#retro-random-close:hover {
+  color: var(--link-active);
+}
+
+#retro-random-editor {
+  display: block;
+  flex: 1;
+  inline-size: 100%;
+  min-block-size: 0;
+  padding: var(--space-m);
+  resize: none;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  caret-color: var(--fg);
+  font: var(--text-m)/1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#retro-random-editor:focus-visible {
+  outline: 1px solid var(--link);
+  outline-offset: -3px;
+}

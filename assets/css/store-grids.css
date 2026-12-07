@@ -1,0 +1,178 @@
+
+
+/* Grid styles */
+.grid-3-2-1 {
+margin-top: var(--border-size);
+display: grid;
+width: 100%;
+grid-template-columns: 1fr; /* 1 column for mobile */
+padding: 0; /* 1px padding on top and bottom of the grid */
+grid-gap: var(--border-size);
+}
+
+.grid-4-1 {
+margin-top: var(--border-size);
+display: grid;
+width: 101%;
+grid-template-columns: 1fr; /* 1 column for mobile */
+padding: 0; /* 1px padding on top and bottom of the grid */
+grid-gap: var(--border-size);
+grid-auto-flow: dense;
+text-align: center;
+}
+
+
+.grid-3-2-1 a {
+text-decoration: none;
+color: inherit; /* Hereda el color base */
+}
+
+    
+.grid-3-2-1 .item {
+padding: 0; /* Remove padding inside the items */
+}
+
+.grid-2-1 {
+margin-top: var(--border-size);
+display: grid;
+width: 101%;
+grid-template-columns: 1fr; /* 1 column for mobile */
+padding: 0; /* 1px padding on top and bottom of the grid */
+grid-gap: var(--border-size);
+grid-auto-flow: dense;
+text-align: center;
+}
+
+.nogap {
+grid-gap: 0px!important;
+}
+
+
+.grid-2-1 .item, .grid-4-1 .item {
+padding: calc(var(--padding)*1.2) var(--padding);
+}
+
+.columnas-2-1 {
+display: grid;
+grid-template-columns: 1fr; /* 1 column for mobile */
+grid-auto-flow: dense;
+margin-top: var(--padding);
+}
+
+.columnas-3-2 {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+grid-auto-flow: dense;
+margin-top: var(--padding);
+}
+
+.columnas-3-2 p {
+margin-bottom: 0px;
+}
+
+
+.columnas-2-1:not(:last-of-type) , .columnas-3-2:not(:last-of-type) {
+margin-bottom: var(--padding);
+}
+
+.item {
+display: flex;
+flex-direction: column;
+outline: var(--border-size) solid var(--black);
+}
+
+.item img {
+width: 100%;
+height: auto;
+display: block;
+}
+
+.item p, section p {
+margin:auto;
+}
+
+.item-text {
+border-top: var(--border-size) solid var(--black);
+padding: calc(var(--padding)/2) var(--padding) calc(var(--padding)*1.5) var(--padding); 
+text-align: center;
+} 
+
+.no-border, .no-border * {
+border: none!important;
+}
+
+/* Excepciones sólo mobile */
+@media (max-width: 768px) { 
+.no-border-mobile, .no-border-mobile * {
+border: none!important;
+}
+}
+
+
+/* Small devices (tablets) */
+@media (min-width: 768px) { 
+
+.grid-3-2-1 {
+grid-template-columns: repeat(2, 1fr); /* 2 columns for tablet */
+}
+
+.grid-4-1 {
+grid-template-columns: repeat(4, 1fr); /* 3 columns for desktop */
+}
+
+.grid-2-1 {
+grid-template-columns: repeat(2, 1fr); /* 2 columns for tablet */
+}
+
+.columnas-2-1 {
+grid-template-columns: repeat(2, 1fr); /* 2 columns for tablet */
+}
+
+.columnas-2-1 div:first-of-type {
+    border-right: var(--border-size) solid var(--black);
+}
+
+.columnas-3-2 {
+    grid-template-columns: repeat(3, 1fr);
+    }
+
+
+.grid-2-1 .item{
+padding: var(--padding); 
+}
+
+.item-text {
+border-top: var(--border-size) solid var(--black);
+padding: calc(var(--padding)/2) var(--padding) var(--padding) var(--padding); 
+text-align: center;
+
+} 
+
+.item:hover{
+background-color: var(--white);
+}
+
+}
+
+.item-text {
+padding: calc(var(--padding)/2) 0 calc(var(--padding)*1.5) 0; 
+} 
+
+/* Medium devices (laptops/desktops) */
+@media (min-width: 1024px) {
+
+.grid-3-2-1 {
+grid-template-columns: repeat(3, 1fr); /* 3 columns for desktop */
+}
+
+.grid-3-2-1 .item:hover .item-text {
+background-color: var(--white);
+}
+
+}
+
+
+/* Large devices (large desktops) */
+@media (min-width: 1440px) { 
+
+}

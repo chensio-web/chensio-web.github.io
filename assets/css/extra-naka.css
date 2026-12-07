@@ -1,0 +1,27 @@
+#retro-naka-gif,
+#retro-naka-fallback {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2147483001;
+  pointer-events: none;
+}
+
+#retro-naka-gif {
+  max-inline-size: min(26.25rem, 78vw);
+  max-block-size: 65vh;
+}
+
+#retro-naka-fallback {
+  font-size: 5.625rem;
+}
+
+#retro-naka-confetti {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 2147483002;
+  pointer-events: none;
+}
