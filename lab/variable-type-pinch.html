@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variable Type Control</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@1.0.1/dist/ml5.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Work Sans', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .container {
+            width: 800px;
+            height: 1000px;
+            display: flex;
+            background: #000;
+            border: 4px solid #fff;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 4px solid #fff;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .left-panel {
+            width: 180px;
+            background: #000;
+            border-right: 4px solid #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 12px;
+            z-index: 10;
+        }
+        
+        .hand-status {
+            margin-bottom: 18px;
+            padding: 10px;
+            border: 2px solid #fff;
+        }
+        
+        .hand-title {
+            font-size: 8px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        
+        .hand-value {
+            font-size: 48px;
+            font-weight: 900;
+            letter-spacing: -3px;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 2px;
+            background: #fff;
+            margin-top: 8px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #000;
+            border-right: 2px solid #fff;
+            transition: width 0.05s linear;
+        }
+        
+        .data-small {
+            font-size: 10px;
+            font-weight: 400;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        
+        .data-block {
+            margin-bottom: 18px;
+            padding: 10px;
+            border: 2px solid #fff;
+        }
+        
+        .data-label {
+            font-size: 8px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .data-value {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .type-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: #fff;
+            color: #000;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .variable-text {
+            font-family: 'Work Sans', sans-serif;
+            font-size: 110px;
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: -4px;
+            text-align: center;
+            transform-origin: center;
+            transition: font-weight 0.05s linear, transform 0.05s linear;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scaleX(0.3);
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .video-area {
+            height: 300px;
+            background: #000;
+            border-top: 4px solid #fff;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #video-canvas {
+            height: 100%;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 5;
+            color: #fff;
+        }
+        
+        .overlay-item {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 8px;
+            border: 1px solid #fff;
+        }
+        
+        .overlay-value {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div class="hand-status">
+                <div class="hand-title">LEFT</div>
+                <div class="hand-value" id="left-value">100</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="left-bar" style="width: 100%"></div>
+                </div>
+                <div class="data-small" id="left-label">WEIGHT</div>
+            </div>
+            
+            <div class="hand-status">
+                <div class="hand-title">RIGHT</div>
+                <div class="hand-value" id="right-value">010</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="right-bar" style="width: 10%"></div>
+                </div>
+                <div class="data-small" id="right-label">WIDTH</div>
+            </div>
+            
+            <div style="flex: 1;"></div>
+            
+            <div class="data-block">
+                <div class="data-label">STATUS</div>
+                <div class="data-value" id="status">LOAD</div>
+            </div>
+            
+            <div class="data-block">
+                <div class="data-label">HANDS</div>
+                <div class="data-value" id="hands-count">0</div>
+            </div>
+            
+            <div class="data-block">
+                <div class="data-label">FPS</div>
+                <div class="data-value" id="fps">00</div>
+            </div>
+        </div>
+        
+        <div class="main-area">
+            <div class="type-display">
+                <div class="variable-text" id="type-text">
+                    CHENSIO.COM
+                </div>
+            </div>
+            
+            <div class="video-area">
+                <canvas id="video-canvas"></canvas>
+                <div class="video-overlay">
+                    <div class="overlay-item">
+                        L: <span class="overlay-value" id="left-over">100</span>
+                    </div>
+                    <div class="overlay-item">
+                        R: <span class="overlay-value" id="right-over">010</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let capture;
+        let handpose;
+        let hands = [];
+        
+        // Estado inicial: weight 100 (100% del slider) y width 0.3 (10%)
+        let leftPinch = 1.0;  // 100% = weight 900 (ultra black)
+        let rightPinch = 0.1; // 10% = scaleX 0.3 (ultra condensed)
+        
+        let videoCanvas, videoCtx;
+        
+        let weightMin = 100;
+        let weightMax = 900;
+        let scaleMin = 0.3;
+        let scaleMax = 3.0;
+
+        function setup() {
+            noCanvas();
+            
+            videoCanvas = document.getElementById('video-canvas');
+            videoCanvas.width = 616;
+            videoCanvas.height = 462;
+            videoCtx = videoCanvas.getContext('2d');
+            
+            capture = createCapture(VIDEO);
+            capture.size(640, 480);
+            capture.hide();
+            
+            handpose = ml5.handPose({
+                maxHands: 2,
+                runtime: "mediapipe",
+                modelType: "full"
+            }, modelReady);
+            
+            handpose.detectStart(capture.elt, gotHands);
+        }
+
+        function gotHands(results) {
+            hands = results;
+        }
+
+        function modelReady() {
+            document.getElementById('status').textContent = 'READY';
+        }
+
+        function draw() {
+            if (capture.loadedmetadata) {
+                // Dibujar video en B/N primero
+                videoCtx.save();
+                videoCtx.scale(-1, 1);
+                videoCtx.filter = 'grayscale(100%) contrast(1.4) brightness(1.1)';
+                videoCtx.drawImage(capture.elt, -616, 0, 616, 462);
+                videoCtx.filter = 'none';
+                videoCtx.restore();
+                
+                // Ahora dibujar tracking EN COLOR (sin filtro)
+                if (hands.length > 0) {
+                    drawHandTracking();
+                }
+            }
+            
+            processHands();
+            updateTypography();
+            updateUI();
+            
+            document.getElementById('fps').textContent = Math.floor(frameRate()).toString().padStart(2, '0');
+        }
+
+        function processHands() {
+            let leftHand = null;
+            let rightHand = null;
+            
+            for (let hand of hands) {
+                if (!hand.keypoints || hand.keypoints.length === 0) continue;
+                
+                let wristX = hand.keypoints[0].x;
+                
+                if (wristX < 320) {
+                    rightHand = hand;
+                } else {
+                    leftHand = hand;
+                }
+            }
+            
+            if (leftHand) {
+                let targetPinch = calculatePinch(leftHand);
+                leftPinch = lerp(leftPinch, targetPinch, 0.3);
+            } else {
+                leftPinch = lerp(leftPinch, 1.0, 0.1);
+            }
+            
+            if (rightHand) {
+                let targetPinch = calculatePinch(rightHand);
+                rightPinch = lerp(rightPinch, targetPinch, 0.3);
+            } else {
+                rightPinch = lerp(rightPinch, 0.1, 0.1);
+            }
+        }
+
+        function calculatePinch(hand) {
+            if (!hand.keypoints || hand.keypoints.length < 9) return 0;
+            
+            let thumb = hand.keypoints[4];
+            let index = hand.keypoints[8];
+            
+            let distance = dist(thumb.x, thumb.y, index.x, index.y);
+            
+            let openness = map(distance, 15, 200, 0, 1);
+            openness = constrain(openness, 0, 1);
+            
+            return openness;
+        }
+
+        function drawHandTracking() {
+            videoCtx.textAlign = 'center';
+            videoCtx.textBaseline = 'middle';
+            
+            let handNumber = 1;
+            
+            for (let hand of hands) {
+                if (!hand.keypoints) continue;
+                
+                // Centro de la mano
+                let sumX = 0, sumY = 0;
+                for (let kp of hand.keypoints) {
+                    sumX += kp.x;
+                    sumY += kp.y;
+                }
+                let avgX = sumX / hand.keypoints.length;
+                let avgY = sumY / hand.keypoints.length;
+                
+                // Mapear correctamente con mirror
+                let centerX = map(avgX, 0, 640, 616, 0);
+                let centerY = map(avgY, 0, 480, 0, 462);
+                
+                // Dibujar todos los puntos
+                for (let i = 0; i < hand.keypoints.length; i++) {
+                    let kp = hand.keypoints[i];
+                    let x = map(kp.x, 0, 640, 616, 0);
+                    let y = map(kp.y, 0, 480, 0, 462);
+                    
+                    if (i === 4 || i === 8) {
+                        // Amarillo fluor - método directo
+                        videoCtx.fillStyle = '#FF0000';
+                        videoCtx.globalAlpha = 1.0;
+                        videoCtx.beginPath();
+                        videoCtx.arc(x, y, 6, 0, Math.PI * 2);
+                        videoCtx.fill();
+                        videoCtx.globalAlpha = 1.0;
+                    } else {
+                        videoCtx.fillStyle = '#FFFFFF';
+                        videoCtx.fillRect(x - 1.5, y - 1.5, 3, 3);
+                    }
+                }
+                
+                // Línea pinch AMARILLO
+                let thumb = hand.keypoints[4];
+                let index = hand.keypoints[8];
+                let x1 = map(thumb.x, 0, 640, 616, 0);
+                let y1 = map(thumb.y, 0, 480, 0, 462);
+                let x2 = map(index.x, 0, 640, 616, 0);
+                let y2 = map(index.y, 0, 480, 0, 462);
+                
+                videoCtx.strokeStyle = 'rgb(255, 0, 0)';
+                videoCtx.lineWidth = 2;
+                videoCtx.beginPath();
+                videoCtx.moveTo(x1, y1);
+                videoCtx.lineTo(x2, y2);
+                videoCtx.stroke();
+                
+                // Número del pinch AMARILLO
+                let midX = (x1 + x2) / 2;
+                let midY = (y1 + y2) / 2;
+                let distance = dist(thumb.x, thumb.y, index.x, index.y);
+                let pinchValue = Math.floor(map(constrain(map(distance, 15, 200, 0, 1), 0, 1), 0, 1, 0, 100));
+                
+                // Desplazar según mano
+                let wristX = hand.keypoints[0].x;
+                let offsetX = wristX < 320 ? -25 : 25;
+                
+                videoCtx.fillStyle = '#FF0000';
+                videoCtx.globalAlpha = 1.0;
+                videoCtx.font = 'bold 18px Work Sans';
+                videoCtx.fillText(pinchValue.toString().padStart(3, '0'), midX + offsetX, midY);
+                videoCtx.globalAlpha = 1.0;
+                
+                // Número grande en centro de mano
+                videoCtx.fillStyle = '#FFFFFF';
+                videoCtx.font = 'bold 48px Work Sans';
+                videoCtx.fillText(handNumber, centerX, centerY);
+                
+                // Label arriba
+                let topY = Math.min(...hand.keypoints.map(kp => map(kp.y, 0, 480, 0, 462)));
+                let label = wristX < 320 ? 'RIGHT HAND' : 'LEFT HAND';
+                
+                videoCtx.fillStyle = '#FFFFFF';
+                videoCtx.font = 'bold 10px Work Sans';
+                videoCtx.fillText(label, centerX, topY - 20);
+                
+                handNumber++;
+            }
+        }
+
+        function updateTypography() {
+            let weight = map(leftPinch, 0, 1, weightMin, weightMax);
+            let scaleX = map(rightPinch, 0, 1, scaleMin, scaleMax);
+            
+            let typeElement = document.getElementById('type-text');
+            typeElement.style.fontWeight = weight;
+            typeElement.style.transform = `translate(-50%, -50%) scaleX(${scaleX})`;
+        }
+
+        function updateUI() {
+            let leftPercentage = Math.floor(leftPinch * 100);
+            document.getElementById('left-value').textContent = leftPercentage.toString().padStart(3, '0');
+            document.getElementById('left-over').textContent = leftPercentage.toString().padStart(3, '0');
+            document.getElementById('left-bar').style.width = leftPercentage + '%';
+            
+            let rightPercentage = Math.floor(rightPinch * 100);
+            document.getElementById('right-value').textContent = rightPercentage.toString().padStart(3, '0');
+            document.getElementById('right-over').textContent = rightPercentage.toString().padStart(3, '0');
+            document.getElementById('right-bar').style.width = rightPercentage + '%';
+            
+            document.getElementById('hands-count').textContent = hands.length;
+            
+            let weight = Math.floor(map(leftPinch, 0, 1, weightMin, weightMax));
+            let scale = map(rightPinch, 0, 1, scaleMin, scaleMax).toFixed(1);
+            
+            document.getElementById('left-label').textContent = `W ${weight}`;
+            document.getElementById('right-label').textContent = `X ${scale}`;
+        }
+    </script>
+</body>
+</html>

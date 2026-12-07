@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAND DETECTION - CHENSIO</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@0.12.2/dist/ml5.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            font-family: 'VT323', monospace;
+            color: #0f0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .main-container {
+            width: 607px;
+            height: 1080px;
+            background: #000;
+            border: 4px solid #0f0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .title-bar {
+            background: #0f0;
+            color: #000;
+            padding: 6px 10px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1;
+            letter-spacing: 2px;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+        }
+        
+        .left-column {
+            width: 200px;
+            border-right: 2px solid #0f0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .right-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .box {
+            border: 2px solid #0f0;
+            margin: 4px;
+            background: #000;
+        }
+        
+        .box-title {
+            background: #0f0;
+            color: #000;
+            padding: 3px 6px;
+            font-size: 16px;
+            text-align: center;
+            line-height: 1;
+            border-bottom: 2px dashed #0f0;
+        }
+        
+        .box-content {
+            padding: 6px;
+            font-size: 15px;
+            line-height: 1.3;
+        }
+        
+        .data-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 2px 0;
+            color: #0ff;
+        }
+        
+        .data-label {
+            color: #f0f;
+        }
+        
+        .data-value {
+            color: #0f0;
+        }
+        
+        .video-stack {
+            margin: 4px;
+            border: 2px solid #0f0;
+            position: relative;
+        }
+        
+        .video-label {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: #0f0;
+            color: #000;
+            padding: 2px 6px;
+            font-size: 14px;
+            z-index: 10;
+            line-height: 1;
+        }
+        
+        #video-canvas {
+            display: block;
+            width: 100%;
+            filter: grayscale(100%) contrast(1.2) brightness(0.8);
+            mix-blend-mode: screen;
+        }
+        
+        .video-overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .result-area {
+            flex: 1;
+            margin: 4px;
+            margin-top: 0;
+            border: 2px solid #0f0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #result-canvas {
+            border: 1px dashed #0f0;
+        }
+        
+        .ascii-bar-container {
+            width: 100%;
+            margin: 4px 0;
+        }
+        
+        .ascii-bar-label {
+            font-size: 13px;
+            color: #f0f;
+            margin-bottom: 2px;
+        }
+        
+        .ascii-bar {
+            font-size: 14px;
+            color: #0f0;
+            background: #000;
+            border: 1px solid #0f0;
+            padding: 2px;
+            line-height: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ascii-bar-bg {
+            color: #004400;
+        }
+        
+        .ascii-bar-fill {
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            color: #0f0;
+        }
+        
+        .ascii-decoration {
+            text-align: center;
+            color: #004400;
+            font-size: 14px;
+            line-height: 1.1;
+            margin: 3px 0;
+        }
+        
+        .status-line {
+            border-top: 2px dashed #0f0;
+            padding: 4px 8px;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            line-height: 1;
+        }
+        
+        .bottom-bar {
+            background: #000;
+            border-top: 2px solid #0f0;
+            padding: 5px 10px;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            line-height: 1;
+        }
+        
+        .bottom-left {
+            color: #0f0;
+        }
+        
+        .bottom-right {
+            color: #0ff;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+        
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { color: #0f0; }
+            50% { color: #f0f; }
+        }
+
+
+        /* Responsive: mismas columnas, colores y paneles; sin recortes del viewport. */
+        body {
+            width: 100%;
+            height: auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 12px;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .main-container {
+            width: min(607px, 100%);
+            height: 1080px;
+            flex-shrink: 0;
+        }
+
+        /* Las líneas ASCII deben caber completas, sin desbordarse. */
+        .title-bar {
+            font-size: clamp(11px, 2.2vw, 16px);
+            letter-spacing: 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .main-content, .right-column, .result-area {
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .right-column { overflow: hidden; }
+        .left-column { flex: 0 0 200px; }
+
+        #video-canvas {
+            height: auto;
+            aspect-ratio: 390 / 240;
+        }
+
+        .result-area { overflow: hidden; }
+        #result-p5 {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 4px; }
+            .main-container {
+                width: 100%;
+                height: auto;
+                min-height: max(785px, calc(100dvh - 8px));
+            }
+            .main-content { flex: 1 0 auto; }
+            .left-column {
+                flex: 0 0 34%;
+                width: 34%;
+                min-width: 0;
+            }
+            .right-column { flex: 1 1 66%; }
+            .title-bar {
+                font-size: clamp(8px, 2.15vw, 13px);
+                line-height: 1.1;
+                padding: 5px 0;
+            }
+            .box { margin: 3px; }
+            .box-title { font-size: clamp(12px, 3vw, 16px); padding: 3px 2px; }
+            .box-content { padding: 5px 3px; font-size: clamp(12px, 2.9vw, 15px); }
+            .data-line { gap: 2px; }
+            .data-label, .data-value { white-space: nowrap; }
+            .ascii-bar { font-size: clamp(9px, 2.35vw, 13px); }
+            .ascii-bar-label { font-size: 12px; }
+            .ascii-decoration { font-size: 12px; }
+            .video-stack { margin: 3px; }
+            .video-label { font-size: clamp(11px, 2.6vw, 14px); }
+            .status-line {
+                font-size: clamp(11px, 2.5vw, 15px);
+                gap: 3px;
+                padding: 4px;
+                flex-wrap: wrap;
+            }
+            .result-area { margin: 3px; margin-top: 0; min-height: 320px; }
+            .bottom-bar {
+                gap: 4px 8px;
+                padding: 6px;
+                flex-wrap: wrap;
+                font-size: clamp(12px, 2.9vw, 16px);
+            }
+            .bottom-right { font-size: clamp(14px, 3.3vw, 18px); }
+        }
+
+        @media (max-width: 350px) {
+            .left-column { flex-basis: 36%; width: 36%; }
+            .right-column { flex-basis: 64%; }
+            .box-content { padding-inline: 2px; }
+            .bottom-bar { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="title-bar">
+            ╔═══════════════════════════════════════════════════════╗<br>
+            ║ CHENSIO HAND DETECTION TESTS v1.0 - AI SYSTEM       ║<br>
+            ╚═══════════════════════════════════════════════════════╝
+        </div>
+        
+        <div class="main-content">
+            <!-- LEFT COLUMN -->
+            <div class="left-column">
+                <div class="box" style="flex: 0;">
+                    <div class="box-title">┤SYSTEM├</div>
+                    <div class="box-content">
+                        <div class="data-line">
+                            <span class="data-label">CPU:</span>
+                            <span class="data-value" id="cpu">--</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">MEM:</span>
+                            <span class="data-value">640K</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">FPS:</span>
+                            <span class="data-value" id="fps">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="box" style="flex: 0;">
+                    <div class="box-title">┤HAND├</div>
+                    <div class="box-content">
+                        <div class="data-line">
+                            <span class="data-label">STATE:</span>
+                            <span class="data-value" id="h-state">WAIT</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">POS_X:</span>
+                            <span class="data-value" id="h-x">---</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">POS_Y:</span>
+                            <span class="data-value" id="h-y">---</span>
+                        </div>
+                        
+                        <div class="ascii-bar-container">
+                            <div class="ascii-bar-label">OPENNESS:</div>
+                            <div class="ascii-bar">
+                                <span class="ascii-bar-bg" id="bar-bg">░░░░░░░░░░░░░░░░░░</span>
+                                <span class="ascii-bar-fill" id="bar-fill"></span>
+                            </div>
+                            <div style="text-align: center; margin-top: 2px; color: #0f0; font-size: 13px;" id="bar-pct">0%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="box" style="flex: 0;">
+                    <div class="box-title">┤PARTICLE├</div>
+                    <div class="box-content">
+                        <div class="data-line">
+                            <span class="data-label">COUNT:</span>
+                            <span class="data-value">300</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">SPEED:</span>
+                            <span class="data-value" id="p-speed">--</span>
+                        </div>
+                        <div class="data-line">
+                            <span class="data-label">MODE:</span>
+                            <span class="data-value" id="p-mode">IDLE</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="box" style="flex: 0;">
+                    <div class="box-title">┤TIME├</div>
+                    <div class="box-content">
+                        <div style="text-align: center; color: #0f0; font-size: 16px;" id="time">00:00:00</div>
+                        <div style="text-align: center; color: #0ff; font-size: 13px; margin-top: 2px;" id="date">00-00-00</div>
+                        <div class="status-line" style="margin-top: 4px; padding-top: 4px;">
+                            <span style="color: #f0f;">RUN:</span>
+                            <span style="color: #0f0;" id="runtime">00:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                    <div class="ascii-decoration">
+                        ┌─┐<br>│░│<br>├─┤<br>│▒│<br>├─┤<br>│▓│<br>├─┤<br>│█│<br>├─┤<br>│▓│<br>├─┤<br>│▒│<br>├─┤<br>│░│<br>└─┘
+                    </div>
+                </div>
+                
+                <div class="box" style="flex: 0;">
+                    <div class="box-title">┤STATUS├</div>
+                    <div class="box-content">
+                        <div style="color: #0f0; font-size: 14px;">
+                            <span class="pulse">●</span> AI: <span id="ai-stat">LOAD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RIGHT COLUMN -->
+            <div class="right-column">
+                <div class="video-stack">
+                    <div class="video-label">► VIDEO INPUT</div>
+                    <canvas id="video-canvas"></canvas>
+                    <canvas class="video-overlay-canvas" id="video-overlay"></canvas>
+                </div>
+                
+                <div class="status-line">
+                    <span>RES: 390x240</span>
+                    <span><span class="blink">●</span> REC</span>
+                    <span id="time2">00:00:00</span>
+                </div>
+                
+                <div class="result-area">
+                    <div class="video-label">► DETECTION OUTPUT</div>
+                    <canvas id="result-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <div class="bottom-left">
+                ◄ MODEL: <span id="model-stat" class="pulse">LOADING</span> ► PARTICLES: <span id="p-count">300</span>
+            </div>
+            <div class="bottom-right">
+                chensio.com
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let capture;
+        let handpose;
+        let hands = [];
+        let handOpenness = 0;
+        let particles = [];
+        let handPoints = [];
+        let startTime;
+        let modelInitialized = false;
+        let modelLoaded = false;
+        let lastStatsUpdate = 0;
+        const VIDEO_WIDTH = 390;
+        const VIDEO_HEIGHT = 240;
+        
+        let videoCanvas, videoCtx;
+        let videoOverlay, overlayCtx;
+        
+        const asciiChars = ['█', '▓', '▒', '░', '●', '○', '■', '□', '▪', '▫', '*', '+', 'x', '·'];
+
+        function setup() {
+            // Reducir carga en pantallas táctiles sin cambiar partículas ni efectos.
+            pixelDensity(1);
+            frameRate(matchMedia('(pointer: coarse)').matches ? 30 : 60);
+
+            videoCanvas = document.getElementById('video-canvas');
+            videoCanvas.width = VIDEO_WIDTH;
+            videoCanvas.height = VIDEO_HEIGHT;
+            videoCtx = videoCanvas.getContext('2d');
+
+            videoOverlay = document.getElementById('video-overlay');
+            videoOverlay.width = VIDEO_WIDTH;
+            videoOverlay.height = VIDEO_HEIGHT;
+            overlayCtx = videoOverlay.getContext('2d');
+
+            let resultCanvasP5 = createCanvas(390, 500);
+            resultCanvasP5.id('result-p5');
+            let resultCanvas = document.getElementById('result-canvas');
+            resultCanvasP5.parent(resultCanvas.parentElement);
+            resultCanvas.remove();
+
+            for (let i = 0; i < 300; i++) {
+                particles.push(new AsciiParticle(random(width), random(height)));
+            }
+
+            textFont('VT323');
+            startTime = Date.now();
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraStatus('HTTPS REQUIRED');
+                return;
+            }
+
+            // El modelo se inicializa cuando el navegador ya conoce las dimensiones
+            // reales de la cámara (importante en Safari y cámaras móviles en vertical).
+            capture = createCapture({
+                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: false
+            });
+            capture.size(VIDEO_WIDTH, VIDEO_HEIGHT);
+            capture.hide();
+            capture.elt.setAttribute('playsinline', '');
+            capture.elt.setAttribute('webkit-playsinline', '');
+            capture.elt.muted = true;
+            capture.elt.autoplay = true;
+            capture.elt.addEventListener('loadedmetadata', initializeModel);
+            capture.elt.addEventListener('playing', initializeModel);
+            initializeModel();
+
+            // Una pantalla de permisos pendiente no debe parecer una app congelada.
+            setTimeout(() => {
+                if (!modelInitialized) showCameraStatus('CHECK CAMERA');
+                else if (!modelLoaded) showCameraStatus('MODEL WAIT');
+            }, 15000);
+
+            // Recuperar la reproducción al volver de otra pestaña o tocar la página.
+            document.addEventListener('pointerdown', resumeCamera, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) resumeCamera();
+            });
+        }
+
+        function showCameraStatus(message) {
+            document.getElementById('model-stat').textContent = message;
+            document.getElementById('ai-stat').textContent = message;
+        }
+
+        function resumeCamera() {
+            if (capture && capture.elt && capture.elt.paused && capture.elt.srcObject) {
+                const result = capture.elt.play();
+                if (result && typeof result.catch === 'function') result.catch(() => {});
+            }
+        }
+
+        function initializeModel() {
+            if (modelInitialized || !capture || !capture.elt ||
+                !capture.elt.videoWidth || !capture.elt.videoHeight) return;
+
+            modelInitialized = true;
+            try {
+                handpose = ml5.handpose(capture, modelReady);
+                // API clásica ml5 0.12.2. Ambas denominaciones aparecen en
+                // ejemplos históricos; aceptar las dos evita perder predicciones.
+                const gotHands = results => { hands = results || []; };
+                handpose.on('predict', gotHands);
+                handpose.on('hand', gotHands);
+            } catch (error) {
+                modelInitialized = false;
+                showCameraStatus('MODEL ERROR');
+                console.error('Hand tracking initialization:', error);
+            }
+        }
+
+        function modelReady() {
+            modelLoaded = true;
+            document.getElementById('model-stat').textContent = 'READY';
+            document.getElementById('ai-stat').textContent = 'ACTIVE';
+        }
+
+        function getCameraDimensions() {
+            const video = capture && capture.elt;
+            return {
+                w: (video && video.videoWidth) || VIDEO_WIDTH,
+                h: (video && video.videoHeight) || VIDEO_HEIGHT
+            };
+        }
+
+        function pointOnVideo(point) {
+            const { w, h } = getCameraDimensions();
+            return { x: VIDEO_WIDTH * (1 - point[0] / w), y: VIDEO_HEIGHT * point[1] / h };
+        }
+
+        function pointOnResult(point) {
+            const { w, h } = getCameraDimensions();
+            return { x: width * (1 - point[0] / w), y: height * point[1] / h };
+        }
+
+        function updateClock() {
+            let now = new Date();
+            let time = now.toLocaleTimeString('es-ES', {hour12: false});
+            let date = now.toLocaleDateString('es-ES').split('/').reverse().join('-');
+            
+            document.getElementById('time').textContent = time;
+            document.getElementById('time2').textContent = time;
+            document.getElementById('date').textContent = date;
+            
+            let elapsed = Math.floor((Date.now() - startTime) / 1000);
+            let minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            let seconds = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('runtime').textContent = `${minutes}:${seconds}`;
+        }
+
+        function draw() {
+            // Dibujar video en B/N con tinte verde
+            if (capture && capture.elt && capture.elt.readyState >= 2) {
+                videoCtx.save();
+                videoCtx.scale(-1, 1);
+                videoCtx.drawImage(capture.elt, -VIDEO_WIDTH, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+                videoCtx.restore();
+                
+                // Limpiar overlay
+                overlayCtx.clearRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+                
+                // Dibujar esqueleto sobre el video
+                if (hands.length > 0 && hands[0] && hands[0].landmarks && hands[0].landmarks.length >= 21) {
+                    drawHandOnVideo();
+                }
+            }
+            
+            // Canvas de resultado (partículas)
+            background(0);
+            drawDOSGrid();
+            
+            if (hands.length > 0 && hands[0] && hands[0].landmarks && hands[0].landmarks.length >= 21) {
+                calculateHandData();
+                updateHandPoints();
+                drawHandSkeleton();
+                updateUI();
+            } else {
+                handPoints = [];
+                document.getElementById('h-state').textContent = 'NONE';
+                document.getElementById('h-x').textContent = '---';
+                document.getElementById('h-y').textContent = '---';
+            }
+            
+            for (let p of particles) {
+                p.update();
+                p.display();
+            }
+            
+            // Evitar reescribir el DOM 60 veces/s en móviles.
+            if (millis() - lastStatsUpdate > 250) {
+                lastStatsUpdate = millis();
+                document.getElementById('fps').textContent = Math.floor(frameRate());
+                document.getElementById('cpu').textContent = Math.floor(60 + Math.random() * 35) + '%';
+            }
+        }
+
+        function drawHandOnVideo() {
+            let hand = hands[0];
+            
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4],
+                [0, 5], [5, 6], [6, 7], [7, 8],
+                [0, 9], [9, 10], [10, 11], [11, 12],
+                [0, 13], [13, 14], [14, 15], [15, 16],
+                [0, 17], [17, 18], [18, 19], [19, 20],
+                [5, 9], [9, 13], [13, 17]
+            ];
+            
+            overlayCtx.strokeStyle = '#0f0';
+            overlayCtx.lineWidth = 2;
+            
+            for (let connection of connections) {
+                let a = hand.landmarks[connection[0]];
+                let b = hand.landmarks[connection[1]];
+                
+                let { x: x1, y: y1 } = pointOnVideo(a);
+                let { x: x2, y: y2 } = pointOnVideo(b);
+                
+                overlayCtx.beginPath();
+                overlayCtx.moveTo(x1, y1);
+                overlayCtx.lineTo(x2, y2);
+                overlayCtx.stroke();
+            }
+            
+            overlayCtx.fillStyle = '#f0f';
+            for (let point of hand.landmarks) {
+                let { x, y } = pointOnVideo(point);
+                overlayCtx.fillRect(x - 3, y - 3, 6, 6);
+            }
+        }
+
+        function updateUI() {
+            let status = handOpenness > 0.5 ? 'OPEN' : 'SHUT';
+            document.getElementById('h-state').textContent = status;
+            
+            if (handPoints.length > 0) {
+                let centerX = handPoints.reduce((sum, p) => sum + p.x, 0) / handPoints.length;
+                let centerY = handPoints.reduce((sum, p) => sum + p.y, 0) / handPoints.length;
+                document.getElementById('h-x').textContent = Math.floor(centerX);
+                document.getElementById('h-y').textContent = Math.floor(centerY);
+            }
+            
+            let percentage = Math.floor(handOpenness * 100);
+            let fillChars = Math.floor(percentage / 5.5);
+            document.getElementById('bar-fill').textContent = '█'.repeat(fillChars);
+            document.getElementById('bar-pct').textContent = percentage + '%';
+            
+            let mode = handOpenness > 0.5 ? 'PULL' : 'PUSH';
+            document.getElementById('p-mode').textContent = mode;
+            
+            let avgSpeed = particles.reduce((sum, p) => sum + p.vel.mag(), 0) / particles.length;
+            document.getElementById('p-speed').textContent = avgSpeed.toFixed(1);
+        }
+
+        function drawDOSGrid() {
+            stroke(0, 40, 0);
+            strokeWeight(1);
+            
+            for (let x = 0; x < width; x += 40) {
+                line(x, 0, x, height);
+            }
+            
+            for (let y = 0; y < height; y += 40) {
+                line(0, y, width, y);
+            }
+        }
+
+        function calculateHandData() {
+            let hand = hands[0];
+            let wrist = hand.landmarks[0];
+            let fingerTips = [
+                hand.landmarks[8],
+                hand.landmarks[12],
+                hand.landmarks[16],
+                hand.landmarks[20]
+            ];
+            
+            let totalDistance = 0;
+            for (let tip of fingerTips) {
+                let d = dist(wrist[0], wrist[1], tip[0], tip[1]);
+                totalDistance += d;
+            }
+            let avgDistance = totalDistance / fingerTips.length;
+            const { w, h } = getCameraDimensions();
+            const scale = Math.hypot(w, h) / 800; // rangos originales para 640x480
+            handOpenness = map(avgDistance, 100 * scale, 250 * scale, 0, 1);
+            handOpenness = constrain(handOpenness, 0, 1);
+        }
+
+        function updateHandPoints() {
+            handPoints = [];
+            let hand = hands[0];
+            
+            for (let point of hand.landmarks) {
+                handPoints.push(pointOnResult(point));
+            }
+        }
+
+        function drawHandSkeleton() {
+            let hand = hands[0];
+            
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4],
+                [0, 5], [5, 6], [6, 7], [7, 8],
+                [0, 9], [9, 10], [10, 11], [11, 12],
+                [0, 13], [13, 14], [14, 15], [15, 16],
+                [0, 17], [17, 18], [18, 19], [19, 20],
+                [5, 9], [9, 13], [13, 17]
+            ];
+            
+            stroke(0, 255, 255);
+            strokeWeight(2);
+            
+            for (let connection of connections) {
+                let a = hand.landmarks[connection[0]];
+                let b = hand.landmarks[connection[1]];
+                
+                let { x: x1, y: y1 } = pointOnResult(a);
+                let { x: x2, y: y2 } = pointOnResult(b);
+                
+                drawSegmentedLine(x1, y1, x2, y2, 8);
+            }
+            
+            noStroke();
+            fill(255, 0, 255);
+            for (let point of hand.landmarks) {
+                let { x, y } = pointOnResult(point);
+                rect(x - 4, y - 4, 8, 8);
+            }
+        }
+
+        function drawSegmentedLine(x1, y1, x2, y2, segments) {
+            for (let i = 0; i < segments; i++) {
+                let t1 = i / segments;
+                let t2 = (i + 0.6) / segments;
+                
+                let sx1 = lerp(x1, x2, t1);
+                let sy1 = lerp(y1, y2, t1);
+                let sx2 = lerp(x1, x2, t2);
+                let sy2 = lerp(y1, y2, t2);
+                
+                line(sx1, sy1, sx2, sy2);
+            }
+        }
+
+        class AsciiParticle {
+            constructor(x, y) {
+                this.pos = createVector(x, y);
+                this.vel = createVector(0, 0);
+                this.acc = createVector(0, 0);
+                this.char = random(asciiChars);
+                this.size = random(12, 20);
+                this.maxSpeed = 8;
+            }
+            
+            update() {
+                if (hands.length > 0 && handOpenness > 0.5) {
+                    let closestPoint = this.findClosestHandPoint();
+                    if (closestPoint) {
+                        let force = p5.Vector.sub(closestPoint, this.pos);
+                        let distance = force.mag();
+                        
+                        if (distance < 200) {
+                            force.normalize();
+                            force.mult(map(distance, 0, 200, 4, 0.5));
+                            this.acc.add(force);
+                        }
+                    }
+                    this.maxSpeed = 12;
+                } else {
+                    if (hands.length > 0) {
+                        let center = this.getHandCenter();
+                        let force = p5.Vector.sub(this.pos, center);
+                        let distance = force.mag();
+                        
+                        if (distance < 300) {
+                            force.normalize();
+                            force.mult(6);
+                            this.acc.add(force);
+                        }
+                    }
+                    
+                    let randomForce = createVector(
+                        random(-0.5, 0.5),
+                        random(-0.5, 0.5)
+                    );
+                    this.acc.add(randomForce);
+                    this.maxSpeed = 3;
+                }
+                
+                this.vel.mult(0.92);
+                this.vel.add(this.acc);
+                this.vel.limit(this.maxSpeed);
+                this.pos.add(this.vel);
+                this.acc.mult(0);
+                
+                if (this.pos.x < 0) this.pos.x = width;
+                if (this.pos.x > width) this.pos.x = 0;
+                if (this.pos.y < 0) this.pos.y = height;
+                if (this.pos.y > height) this.pos.y = 0;
+            }
+            
+            findClosestHandPoint() {
+                if (handPoints.length === 0) return null;
+                
+                let closest = null;
+                let minDist = Infinity;
+                
+                for (let point of handPoints) {
+                    let d = dist(this.pos.x, this.pos.y, point.x, point.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        closest = createVector(point.x, point.y);
+                    }
+                }
+                
+                return closest;
+            }
+            
+            getHandCenter() {
+                if (handPoints.length === 0) return createVector(width/2, height/2);
+                
+                let sumX = 0, sumY = 0;
+                for (let point of handPoints) {
+                    sumX += point.x;
+                    sumY += point.y;
+                }
+                return createVector(sumX / handPoints.length, sumY / handPoints.length);
+            }
+            
+            display() {
+                let speed = this.vel.mag();
+                let alpha = map(speed, 0, this.maxSpeed, 150, 255);
+                
+                fill(0, 255, 0, alpha);
+                noStroke();
+                textSize(this.size);
+                textAlign(CENTER, CENTER);
+                text(this.char, this.pos.x, this.pos.y);
+            }
+        }
+    </script>
+</body>
+</html>

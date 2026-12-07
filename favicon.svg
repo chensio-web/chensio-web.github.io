@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="a" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <style>
+    .bg   { fill: #f4f3ef; }
+    .mark { fill: #3c3d3f; }
+    @media (prefers-color-scheme: dark) {
+      .bg   { fill: #0a0e13; }
+      .mark { fill: #9bbdd9; }
+    }
+  </style>
+  <rect class="bg" width="512" height="512"/>
+  <g class="mark">
+    <rect x="161.1" y="122.52" width="230.83" height="14.05"/>
+    <rect x="161.1" y="375.43" width="230.83" height="14.05"/>
+    <rect x=".64" y="256" width="252.91" height="14.05" transform="translate(390.12 135.93) rotate(90)"/>
+  </g>
+</svg>

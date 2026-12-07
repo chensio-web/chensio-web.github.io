@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-fullscreen">
+    <title>Carta Parallax</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            min-height: 100vh;
+            min-height: -webkit-fill-available; /* Safari iOS fix */
+            overflow: hidden;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            touch-action: none; /* Prevenir zoom/scroll táctil */
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        html {
+            height: -webkit-fill-available;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
+        
+        /* Contenedor de la carta */
+        .card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 75vw;
+            max-width: 300px;
+            aspect-ratio: 2/3;
+            overflow: hidden;
+            border-radius: 12px;
+            transform-style: preserve-3d;
+            will-change: transform, box-shadow;
+            transition: border 0.15s ease-out; /* Transición suave para bordes */
+        }
+        
+        /* Overlay de iluminación dinámica */
+        .lighting-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        /* Capas de parallax */
+        .layer {
+            position: absolute;
+            will-change: transform;
+        }
+        
+        /* Capa de fondo - parallax fuerte */
+        /* Para usar tu PNG: background-image: url('fondo.png'); background-size: contain; */
+        .layer-back {
+            width: 180%;
+            height: 180%;
+            top: -40%;
+            left: -40%;
+            /* Añade aquí: background-image: url('tu-capa-fondo.png'); */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Capa media - parallax medio */
+        /* Para usar tu PNG: background-image: url('medio.png'); background-size: contain; */
+        .layer-mid {
+            width: 180%;
+            height: 180%;
+            top: -40%;
+            left: -40%;
+            pointer-events: none;
+            /* Añade aquí: background-image: url('tu-capa-media.png'); */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Capa frontal - FIJA, tamaño exacto de carta, sin parallax */
+        /* Para usar tus PNGs: background-image: url('frontal.png'); background-size: contain; */
+        .layer-front {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 10;
+            /* Añade aquí: background-image: url('tu-capa-frontal.png'); */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        /* Estilos temporales para visualización */
+        .layer-back {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .dots-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .dot-back {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+        
+        .dots-mid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .dot-mid {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+        }
+        
+        .dots-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .dot-front {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+        }
+        
+        /* Marco - color gris medio para ver el bisel */
+        .frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 16px solid #808080;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Botón de permisos iOS */
+        .permission-btn {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            background: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1000;
+            display: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .permission-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+        
+        .permission-btn.show {
+            display: block;
+        }
+        
+        /* Info debug */
+        .debug {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 12px;
+            font-family: monospace;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            display: none; /* Desactivado */
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    
+    <button class="permission-btn" id="permissionBtn">
+        Activar Sensor
+    </button>
+    
+    <div class="card">
+        <!-- Overlay de iluminación dinámica -->
+        <div class="lighting-overlay" id="lightingOverlay"></div>
+        
+        <!-- Capa de fondo -->
+        <div class="layer layer-back">
+            <div class="dots-back" id="dotsBack"></div>
+        </div>
+        
+        <!-- Capa media -->
+        <div class="layer layer-mid" id="layerMid">
+            <div class="dots-mid" id="dotsMid"></div>
+        </div>
+        
+        <!-- Capa frontal -->
+        <div class="layer layer-front" id="layerFront">
+            <div class="dots-front" id="dotsFront"></div>
+        </div>
+        
+        <!-- Marco gris -->
+        <div class="frame"></div>
+    </div>
+    
+    <!-- Debug info (opcional) -->
+    <div class="debug" id="debug">
+        Beta: <span id="betaVal">0</span><br>
+        Gamma: <span id="gammaVal">0</span>
+    </div>
+    
+    <script>
+        // Referencias a elementos
+        const card = document.querySelector('.card');
+        const layerBack = document.querySelector('.layer-back');
+        const layerMid = document.getElementById('layerMid');
+        const layerFront = document.getElementById('layerFront');
+        const permissionBtn = document.getElementById('permissionBtn');
+        const lightingOverlay = document.getElementById('lightingOverlay');
+        const debug = document.getElementById('debug');
+        
+        // Variables para calibración inicial
+        let calibrationBeta = null;
+        let calibrationGamma = null;
+        let isCalibrated = false;
+        let calibrationReadings = []; // Para hacer promedio de las primeras lecturas
+        const CALIBRATION_SAMPLES = 5; // Número de lecturas para calibrar
+        let isPortrait = true; // Detectar orientación inicial
+        
+        // Variables para suavizado
+        let targetBeta = 0;
+        let targetGamma = 0;
+        let currentBeta = 0;
+        let currentGamma = 0;
+        const SMOOTHING = 0.25; // Aumentado para más fluidez (antes 0.15)
+        
+        // Generar topos aleatorios
+        function createDots(container, className, count) {
+            for (let i = 0; i < count; i++) {
+                const dot = document.createElement('div');
+                dot.className = className;
+                dot.style.left = Math.random() * 100 + '%';
+                dot.style.top = Math.random() * 100 + '%';
+                container.appendChild(dot);
+            }
+        }
+        
+        // Crear topos en cada capa
+        createDots(document.getElementById('dotsBack'), 'dot-back', 15);
+        createDots(document.getElementById('dotsMid'), 'dot-mid', 10);
+        createDots(document.getElementById('dotsFront'), 'dot-front', 6);
+        
+        // Función para manejar el movimiento
+        function handleOrientation(event) {
+            let beta = event.beta || 0;     // Inclinación adelante/atrás (-180 a 180)
+            let gamma = event.gamma || 0;   // Inclinación izq/der (-90 a 90)
+            
+            // Calibración inicial: tomar múltiples lecturas y promediar
+            if (!isCalibrated) {
+                // Detectar orientación en primera lectura
+                if (calibrationReadings.length === 0) {
+                    isPortrait = Math.abs(window.orientation) !== 90;
+                }
+                
+                calibrationReadings.push({ beta, gamma });
+                
+                if (calibrationReadings.length >= CALIBRATION_SAMPLES) {
+                    // Calcular promedio de las lecturas
+                    calibrationBeta = calibrationReadings.reduce((sum, r) => sum + r.beta, 0) / CALIBRATION_SAMPLES;
+                    calibrationGamma = calibrationReadings.reduce((sum, r) => sum + r.gamma, 0) / CALIBRATION_SAMPLES;
+                    isCalibrated = true;
+                    console.log('Calibrado:', calibrationBeta, calibrationGamma, 'Portrait:', isPortrait);
+                }
+                return; // Aún calibrando
+            }
+            
+            // Restar valores de calibración para tener movimiento relativo
+            beta = beta - calibrationBeta;
+            gamma = gamma - calibrationGamma;
+            
+            // Limitar valores con suavizado en los extremos (easing)
+            const maxAngle = 60;
+            const clampWithEasing = (value, max) => {
+                if (Math.abs(value) > max) {
+                    const excess = Math.abs(value) - max;
+                    const sign = value > 0 ? 1 : -1;
+                    return sign * (max + excess * 0.3);
+                }
+                return value;
+            };
+            
+            targetBeta = clampWithEasing(beta, maxAngle);
+            targetGamma = clampWithEasing(gamma, maxAngle);
+        }
+        
+        // Función de animación suave
+        function animate() {
+            // Interpolación suave hacia los valores objetivo
+            currentBeta += (targetBeta - currentBeta) * SMOOTHING;
+            currentGamma += (targetGamma - currentGamma) * SMOOTHING;
+            
+            // Calcular offset de sombra proyectada
+            const lightX = currentGamma / 60; // -1 a 1
+            const lightY = currentBeta / 60;  // -1 a 1
+            
+            // SOMBRA PROYECTADA 100% DINÁMICA
+            const shadowX = lightX * 35;
+            const shadowY = lightY * 35;
+            const shadowBlur = 40 + Math.abs(lightX) * 15 + Math.abs(lightY) * 15;
+            const shadowIntensity = Math.sqrt(lightX * lightX + lightY * lightY);
+            const shadowOpacity = Math.min(shadowIntensity * 0.5, 0.4);
+            
+            // ILUMINACIÓN DINÁMICA MUY SUTIL
+            const lightIntensity = Math.sqrt(lightX * lightX + lightY * lightY);
+            
+            if (lightIntensity > 0.05) {
+                const angle = Math.atan2(-lightY, -lightX) * (180 / Math.PI);
+                const opacity = Math.min(lightIntensity * 0.12, 0.15);
+                
+                lightingOverlay.style.background = `linear-gradient(${angle}deg, 
+                    rgba(255,255,255,${opacity * 0.8}) 0%, 
+                    transparent 50%, 
+                    rgba(0,0,0,${opacity * 0.6}) 100%)`;
+                lightingOverlay.style.opacity = '1';
+            } else {
+                lightingOverlay.style.opacity = '0';
+            }
+            
+            // CARTA FLOTANDO
+            card.style.transform = `
+                translate(-50%, -50%)
+                perspective(1000px)
+                rotateX(${currentBeta * 1.6}deg)
+                rotateY(${-currentGamma * 1.6}deg)
+                translateZ(30px)
+            `;
+            
+            // BORDE/CANTO dinámico usando inset shadows direccionales
+            let shadows = [];
+            
+            // Sombra proyectada
+            if (shadowIntensity > 0.05) {
+                shadows.push(`${shadowX}px ${shadowY}px ${shadowBlur}px rgba(0,0,0,${shadowOpacity})`);
+                shadows.push(`${shadowX * 0.6}px ${shadowY * 0.6}px ${shadowBlur * 0.5}px rgba(0,0,0,${shadowOpacity * 0.6})`);
+            }
+            
+            // BORDE/CANTO dinámico - puede haber múltiples bordes simultáneamente
+            
+            // Solo mostrar bordes si hay inclinación significativa
+            if (lightIntensity > 0.1) {
+                const edgeSize = Math.min(Math.abs(lightIntensity) * 15, 8);
+                const edgeColor = 'rgba(235, 230, 220, 0.95)'; // Blanco roto tipo cartón
+                
+                // HORIZONTAL: mostrar bordes izq/der según inclinación
+                if (Math.abs(lightX) > 0.1) {
+                    if (lightX > 0.1) {
+                        // Inclinado DERECHA → borde DERECHO visible
+                        card.style.borderRight = `${edgeSize}px solid ${edgeColor}`;
+                    } else {
+                        card.style.borderRight = '0';
+                    }
+                    
+                    if (lightX < -0.1) {
+                        // Inclinado IZQUIERDA → borde IZQUIERDO visible
+                        card.style.borderLeft = `${edgeSize}px solid ${edgeColor}`;
+                    } else {
+                        card.style.borderLeft = '0';
+                    }
+                } else {
+                    card.style.borderLeft = '0';
+                    card.style.borderRight = '0';
+                }
+                
+                // VERTICAL: mostrar bordes arriba/abajo según inclinación (INDEPENDIENTE)
+                if (Math.abs(lightY) > 0.1) {
+                    if (lightY > 0.1) {
+                        // Inclinado HACIA TI → borde ABAJO visible
+                        card.style.borderBottom = `${edgeSize}px solid ${edgeColor}`;
+                    } else {
+                        card.style.borderBottom = '0';
+                    }
+                    
+                    if (lightY < -0.1) {
+                        // Inclinado ARRIBA → borde ARRIBA visible
+                        card.style.borderTop = `${edgeSize}px solid ${edgeColor}`;
+                    } else {
+                        card.style.borderTop = '0';
+                    }
+                } else {
+                    card.style.borderTop = '0';
+                    card.style.borderBottom = '0';
+                }
+            } else {
+                // Sin inclinación = sin bordes
+                card.style.borderTop = '0';
+                card.style.borderBottom = '0';
+                card.style.borderLeft = '0';
+                card.style.borderRight = '0';
+            }
+            
+            card.style.boxShadow = shadows.length > 0 ? shadows.join(', ') : 'none';
+            
+            // PARALLAX INTERIOR
+            layerBack.style.transform = `translate(${-currentGamma * 2.5}px, ${-currentBeta * 3}px)`;
+            layerMid.style.transform = `translate(${-currentGamma * 1.5}px, ${-currentBeta * 2}px)`;
+            
+            // Debug
+            document.getElementById('betaVal').textContent = currentBeta.toFixed(1);
+            document.getElementById('gammaVal').textContent = currentGamma.toFixed(1);
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Iniciar loop de animación
+        animate();
+        
+        // Función para pedir permisos (iOS 13+)
+        async function requestPermission() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && 
+                typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    const permission = await DeviceOrientationEvent.requestPermission();
+                    if (permission === 'granted') {
+                        window.addEventListener('deviceorientation', handleOrientation);
+                        permissionBtn.classList.remove('show');
+                    }
+                } catch (error) {
+                    console.error('Error al pedir permisos:', error);
+                }
+            } else {
+                // Android o navegadores que no necesitan permiso
+                window.addEventListener('deviceorientation', handleOrientation);
+                permissionBtn.classList.remove('show');
+            }
+        }
+        
+        // Detectar si necesitamos mostrar el botón
+        if (typeof DeviceOrientationEvent !== 'undefined' && 
+            typeof DeviceOrientationEvent.requestPermission === 'function') {
+            permissionBtn.classList.add('show');
+            permissionBtn.addEventListener('click', requestPermission);
+        } else {
+            // Activar directamente si no necesita permisos
+            window.addEventListener('deviceorientation', handleOrientation);
+        }
+        
+        // BONUS: Parallax con mouse en desktop para testear
+        if (window.innerWidth > 768) {
+            document.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 100;
+                const y = (e.clientY / window.innerHeight - 0.5) * 100;
+                
+                // Carta flotando (mantener centrado)
+                card.style.transform = `
+                    translate(-50%, -50%)
+                    perspective(1000px)
+                    rotateX(${-y * 0.2}deg)
+                    rotateY(${x * 0.2}deg)
+                    translateZ(20px)
+                `;
+                
+                // Parallax interior
+                layerBack.style.transform = `translate(${-x * 0.3}px, ${-y * 0.3}px)`;
+                layerMid.style.transform = `translate(${-x * 0.6}px, ${-y * 0.6}px)`;
+                layerFront.style.transform = `translate(${-x * 1}px, ${-y * 1}px)`;
+            });
+        }
+    </script>
+</body>
+</html>

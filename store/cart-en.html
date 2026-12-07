@@ -1,0 +1,164 @@
+<style>
+
+
+/* Estilo de la burbuja */
+.cart-button {
+text-align: center;
+align-items: center;
+justify-content: center;
+margin: 0px;
+position: fixed;
+top: calc(var(--padding) / 1.2);
+right: var(--padding);
+padding: 10px 20px!important;
+background: var(--accent)!important;
+color: var(--white)!important;
+border-radius: 100%;
+display: none;
+font-size: 1.5rem;
+line-height: 0rem;
+cursor: pointer;
+z-index: 1000;
+text-decoration: none!important;
+font-weight: var(--bold)!important;
+}
+  
+  @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0); }
+      20% { transform: translate(-2px, 0) rotate(-3deg); }
+      40% { transform: translate(2px, 0) rotate(3deg); }
+      60% { transform: translate(-2px, 0) rotate(-3deg); }
+      80% { transform: translate(2px, 0) rotate(3deg); }
+  }
+  
+  .cart-button.visible {
+      display: flex;
+  }
+  
+  .cart-button.shake {
+      animation: shake 0.5s ease-in-out;
+  }
+  
+  /* Modal del carrito */
+  .cart-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background:var(--gris);
+      padding: calc(var(--padding) / 1.2);
+      border-radius: 20px;
+      min-width: 300px;
+      z-index: 1001;
+      display: none;
+      border: var(--border-size) solid var(--black);
+  }
+  
+  .cart-modal.active {
+      display: block;
+  }
+  
+  /* Overlay oscuro */
+  .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--overlay);
+      display: none;
+      z-index: 1000;
+  }
+  
+  .modal-overlay.active {
+      display: block;
+  }
+  
+  /* Contenido del carrito */
+  .cart-items {
+      margin: 15px 0;
+      padding: 0;
+      list-style: none;
+  }
+  
+  .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(var(--padding) / 3) 0!important;
+      border-bottom: 1px solid var(--gris2);
+  }
+  
+  .cart-item-info {
+      display: flex;
+      gap: 10px;
+  }
+
+  .cart-item-info span:last-of-type {
+margin-right: calc(var(--padding) / 3);
+  }
+
+  .cart-item-info span {
+    padding: 10px 0px!important;
+  }
+  
+  .remove-item {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0px!important;
+      padding: 0px!important;
+      border: 0px!important;
+  }
+  
+  .remove-item:hover {
+      opacity: 0.5;
+  }
+  
+  .cart-total {
+      margin-top: 15px;
+      padding-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: var(--bold)!important;
+  }
+  
+.checkout-button{
+  margin-top: calc(var(--padding) * 1.5)!important;
+  width: 100%;
+}
+
+  </style>
+  
+<!-- Burbuja del carrito -->
+<div class="cart-container">
+<button class="cart-button">1</button>
+  
+      <!-- Overlay oscuro -->
+      <div class="modal-overlay"></div>
+
+
+  
+      <!-- Modal del carrito -->
+      <div class="cart-modal">
+          <h3>CART:</h3>
+          <ul class="cart-items">
+              <li class="cart-item"></li>
+          </ul>
+          <button class="checkout-button">BUY NOW</button>
+      </div>
+  </div>
+  
+  <script>
+  
+  </script>
+
+
+<script src="https://js.stripe.com/v3/"></script>
+
+
+

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Evitar indexación -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<!-- Evitar cache -->
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+    <title>Take Wing Activos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding-right: 300px;
+        }
+
+        .cart {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            background: white;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .cart-items {
+            margin-bottom: 10px;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #eee;
+            padding: 5px 0;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .remove-button {
+            background: #ff4444;
+            padding: 4px 8px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .remove-button:hover {
+            background: #cc0000;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: relative;
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .success-modal .modal-content {
+            border-top: 5px solid #4CAF50;
+        }
+
+        .cancel-modal .modal-content {
+            border-top: 5px solid #ff4444;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-right: 20px;
+                padding-bottom: 200px;
+            }
+            .cart {
+                position: fixed;
+                bottom: 0;
+                top: auto;
+                right: 0;
+                left: 0;
+                width: auto;
+                background: white;
+                box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- CART LOADER -->
+ <div id="cart-container-en"></div>
+    <!-- Carrito -->
+    <div class="cart">
+        <h3>Carrito de Compra</h3>
+        <div class="cart-items"></div>
+        <p>Total: <span id="cart-total">0.00</span>€</p>
+        <button id="checkout-button" class="hidden">Pagar Ahora</button>
+    </div>
+
+    <!-- Productos -->
+    <div class="products">
+        <div class="product">
+            <h3>Take Wing Activos</h3>
+            <p>4.00€</p>
+            <button onclick="addToCart('Take Wing Activos', 4.00, 'price_1QnNHkIZxbPBxfGCSm2msyoT')">
+                Añadir al carrito
+            </button>
+        </div>
+    </div>
+    <div class="products">
+        <div class="product">
+            <h3>Fingerboard Grunge</h3>
+            <p>30.00€</p>
+            <button onclick="addToCart('Figerboard Grunge', 30.00, 'price_1Qmk2lIZxbPBxfGC7O0mVwSL')">
+                Añadir al carrito
+            </button>
+        </div>
+    </div>
+    <div class="products">
+        <div class="product">
+            <h3>Principios de algo</h3>
+            <p>14.00€</p>
+            <button onclick="addToCart('Principios de algo', 14.00, 'price_1Qew1AIZxbPBxfGCylbclU3k')">
+                Añadir al carrito
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Éxito -->
+    <div id="success-modal" class="modal success-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('success-modal')">&times;</span>
+            <h2>¡Gracias por tu compra!</h2>
+            <p>Tu pago se ha procesado correctamente.</p>
+            <button onclick="closeModalAndRefresh('success-modal')">Continuar Comprando</button>
+        </div>
+    </div>
+
+    <!-- Modal de Cancelación -->
+    <div id="cancel-modal" class="modal cancel-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('cancel-modal')">&times;</span>
+            <h2>Pago Cancelado</h2>
+            <p>Tu pago ha sido cancelado. No se ha realizado ningún cargo.</p>
+            <button onclick="closeModal('cancel-modal')">Volver a la Tienda</button>
+        </div>
+    </div>
+
+    <!-- Stripe JS -->
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <script>
+        // Configura tu clave pública de Stripe
+        const stripe = Stripe('pk_live_51KLx2aIZxbPBxfGCraY4EwXIvzhPrKmb65PJu9X6XmC2T23ye6bfWaUvbD1QI3uiXDWZoeBQWPvIWv0xV6ehzs7600tQwabuvV');
+        
+        // Estado del carrito
+        let cart = [];
+        
+        // Elementos DOM
+        const cartItemsDiv = document.querySelector('.cart-items');
+        const cartTotalSpan = document.getElementById('cart-total');
+        const checkoutButton = document.getElementById('checkout-button');
+        
+        // Funciones del carrito
+        function addToCart(name, price, priceId) {
+            const existingItem = cart.find(item => item.priceId === priceId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    name: name,
+                    price: price,
+                    priceId: priceId,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            saveCartToLocalStorage();
+        }
+        
+        function updateCartDisplay() {
+            cartItemsDiv.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                cartItemsDiv.innerHTML += `
+                    <div class="cart-item">
+                        ${item.name} x${item.quantity} - ${itemTotal.toFixed(2)}€
+                        <button class="remove-button" onclick="removeFromCart(${index})">
+                            ×
+                        </button>
+                    </div>
+                `;
+            });
+            
+            cartTotalSpan.textContent = total.toFixed(2);
+            checkoutButton.classList.toggle('hidden', cart.length === 0);
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+            saveCartToLocalStorage();
+        }
+
+        // Funciones de localStorage
+        function saveCartToLocalStorage() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function loadCartFromLocalStorage() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCartDisplay();
+            }
+        }
+
+        // Funciones de modal
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function closeModalAndRefresh(modalId) {
+            closeModal(modalId);
+            cart = [];
+            localStorage.removeItem('cart');
+            updateCartDisplay();
+        }
+
+        // Verificar estado del pago al cargar la página
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('payment_status');
+            
+            if (status === 'success') {
+                showModal('success-modal');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else if (status === 'cancel') {
+                showModal('cancel-modal');
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+        
+        // Manejar el checkout
+        checkoutButton.addEventListener('click', async () => {
+            try {
+                const lineItems = cart.map(item => ({
+                    price: item.priceId,
+                    quantity: item.quantity
+                }));
+
+                const { error } = await stripe.redirectToCheckout({
+                    mode: 'payment',
+                    lineItems: lineItems,
+                    successUrl: `${window.location.origin}${window.location.pathname}?payment_status=success`,
+                    cancelUrl: `${window.location.origin}${window.location.pathname}?payment_status=cancel`,
+                });
+
+                if (error) {
+                    console.error('Error detallado:', error);
+                    alert('Error en el checkout: ' + error.message);
+                }
+            } catch (error) {
+                console.error('Error detallado:', error);
+                alert('Error al procesar el pago: ' + (error.message || 'Error desconocido'));
+            }
+        });
+
+        // Cargar carrito al iniciar
+        loadCartFromLocalStorage();
+    </script>
+</body>
+</html>
